@@ -145,4 +145,4 @@ with gr.Blocks(title="混合式投顾助手 · LangGraph + Qwen-Plus") as demo:
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "7860"))
-    demo.launch(server_name="0.0.0.0", server_port=port, auth=("admin", "Chen716145"), share=True)
+    demo.launch(server_name="0.0.0.0", server_port=port, auth=("admin", "Chen716145"), share=False)
