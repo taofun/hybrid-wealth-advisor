@@ -1,11 +1,15 @@
-gradio>=5.0.0,<6.0.0
-langchain>=1.0.0,<1.5.0
-langchain-core>=0.4.1,<2.0.0
-langchain-community>=0.4.1,<1.0.0
-langchain-text-splitters>=0.1.0,<1.0.0
-langgraph>=1.0.0,<2.0.0
-pydantic>=2.0.0,<3.0.0
+# ===== LangChain 核心（统一 0.2.x 矩阵，彻底解决 core 依赖冲突）=====
+langchain-core==0.2.43
+langchain-community==0.2.14
+langchain-text-splitters==0.2.4
+langgraph==0.2.10
+
+# ===== 向量库 & 嵌入（百炼 DashScope）=====
+faiss-cpu==1.7.4
+dashscope>=1.20.0
+
+# ===== Web & 工具（含你强调的 requests）=====
+gradio==4.44.1
+pydantic==2.8.2
+python-dotenv==1.0.1
 requests>=2.31.0
-dashscope>=1.25.0
-python-dotenv>=1.0.0
-faiss-cpu>=1.0.0,<2.0.0
