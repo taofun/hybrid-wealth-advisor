@@ -1,39 +1,25 @@
-# 环境变量（含 API Key，绝不提交）
+# ===== 环境变量（含 API Key，绝不提交；保留 .env.example 作模板）=====
 .env
-*.env
 .env.*
+!.env.example
 
-# Python 缓存/虚拟环境
+# ===== Python 缓存 / 虚拟环境 =====
 __pycache__/
 *.pyc
 *.pyo
 .venv/
 venv/
 
-# IDE / 系统
+# ===== RAG 运行时产物（服务器 build_rag.py 自动建，不进 Git）=====
+faiss_index/
+*.faiss
+*.pkl
+
+# ===== IDE / 系统 =====
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
 
-# 日志
-# 环境变量（含 API Key，绝不提交）
-.env
-*.env
-.env.*
-
-# Python 缓存/虚拟环境
-__pycache__/
-*.pyc
-*.pyo
-.venv/
-venv/
-
-# IDE / 系统
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-
-# 日志
+# ===== 日志 =====
 *.log
