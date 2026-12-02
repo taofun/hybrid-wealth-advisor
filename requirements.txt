@@ -1,8 +1,8 @@
 # ===== LangChain 核心（统一 0.2.x 矩阵，彻底解决 core 依赖冲突）=====
 langchain-core==0.2.43
-langchain-community==0.2.14
+langchain-community==0.2.17
 langchain-text-splitters==0.2.4
-langgraph==0.2.10
+langchain==0.2.17
 
 # ===== 向量库 & 嵌入（百炼 DashScope）=====
 faiss-cpu==1.7.4
