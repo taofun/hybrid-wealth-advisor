@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # 环境变量（含 API Key，绝不提交）
 .env
 *.env
@@ -18,7 +17,6 @@ venv/
 Thumbs.db
 
 # 日志
-=======
 # 环境变量（含 API Key，绝不提交）
 .env
 *.env
@@ -38,5 +36,4 @@ venv/
 Thumbs.db
 
 # 日志
->>>>>>> 45b0ecd4845d2f00c41a4f39eefd180d490e19d9
 *.log
