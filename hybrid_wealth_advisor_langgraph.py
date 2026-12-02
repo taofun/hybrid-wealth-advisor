@@ -27,6 +27,8 @@ from pydantic import BaseModel, Field
 from langgraph.graph import StateGraph, END
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
+from langchain_community.vectorstores import FAISS
+from langchain_community.embeddings import DashScopeEmbeddings
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -35,6 +37,33 @@ DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY")
 
 # 创建LLM实例（使用ChatTongyi以支持工具调用）
 llm = ChatTongyi(model_name="qwen-plus", dashscope_api_key=DASHSCOPE_API_KEY,max_retries=3)
+
+# 全局加载一次，避免每个 analyze 调用都读盘
+_embeddings = DashScopeEmbeddings(
+    model="text-embedding-v2",
+    dashscope_api_key=DASHSCOPE_API_KEY
+)
+
+# 索引路径：优先读环境变量，默认相对路径（部署时建议服务器 env 文件配绝对路径）
+INDEX_PATH = os.getenv("FAISS_INDEX_PATH", "faiss_index")
+
+# 【懒加载】避免没建索引时 import 就崩，也方便动态路径
+_rag_retriever = None
+
+def get_retriever():
+    global _rag_retriever
+    if _rag_retriever is None:
+        if not os.path.exists(INDEX_PATH):
+            raise FileNotFoundError(
+                f"未找到向量索引 '{INDEX_PATH}'，请先运行 build_rag.py 构建！"
+            )
+        vectorstore = FAISS.load_local(
+            INDEX_PATH, 
+            _embeddings, 
+            allow_dangerous_deserialization=True
+        )
+        _rag_retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
+    return _rag_retriever
 
 # 定义客户信息数据结构
 class CustomerProfile(BaseModel):
@@ -155,6 +184,9 @@ class WealthAdvisorState(TypedDict):
     # 控制流
     current_phase: Optional[str]
     error: Optional[str]
+
+    # RAG是否命中
+    rag_hit: Optional[int] = None
 
 # 提示模板
 ASSESSMENT_PROMPT = """你是一个财富管理投顾AI助手的协调层。请评估以下用户查询，确定其类型和应该采用的处理模式。
@@ -347,18 +379,38 @@ def collect_data(state: WealthAdvisorState) -> Dict[str, Any]:
 def analyze_data(state: WealthAdvisorState) -> Dict[str, Any]:
     print("[DEBUG] 进入节点: analyze_data")
 
-    prompt = ChatPromptTemplate.from_template(ANALYSIS_PROMPT)
+    # RAG 检索投顾知识库
+    user_query = state["user_query"]
+    rag_docs = get_retriever().invoke(user_query)
+    rag_context = "\n".join([d.page_content for d in rag_docs]) if rag_docs else "（无命中知识片段）"
+    print(f"[DEBUG] RAG 命中 {len(rag_docs)} 条")
+
+    # 投顾知识库片段作为 system 级约束
+    # 关键：把“仅参考片段 + 未覆盖标非库内口径”写进 system 级约束
+    RAG_GUARD = (
+        "【回答口径约束】\n"
+        "1. 仅参考下方【投顾知识库片段】作答；\n"
+        "2. 若片段未覆盖用户问题，则按通用投顾常识回答，"
+        "并在该段回答末尾标注「非库内口径」；\n"
+        "3. 引用库内内容时标注 [片段]。\n\n"
+        "【投顾知识库片段】\n{rag_context}\n\n"
+    )
+
+    # 关键：把 RAG_GUARD 和 ANALYSIS_PROMPT 拼接起来
+    prompt = ChatPromptTemplate.from_template(RAG_GUARD + ANALYSIS_PROMPT)
     chain = prompt | llm | JsonOutputParser()
 
     result = chain.invoke({
-        "user_query": state["user_query"],
+        "user_query": user_query,
         "customer_profile": json.dumps(state.get("customer_profile", {}), ensure_ascii=False, indent=2),
-        "market_data": json.dumps(state.get("market_data", {}), ensure_ascii=False, indent=2)
+        "market_data": json.dumps(state.get("market_data", {}), ensure_ascii=False, indent=2),
+        "rag_context": rag_context,
     })
 
     return {
         "analysis_results": result,
-        "current_phase": "recommend"
+        "current_phase": "recommend",
+        "rag_hit": len(rag_docs),
     }
 
 # 生成建议 - 根据分析结果提供投资建议
