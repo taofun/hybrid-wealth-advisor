@@ -10,6 +10,7 @@ dashscope>=1.20.0
 
 # ===== Web & 工具（含你强调的 requests）=====
 gradio==4.44.1
+huggingface_hub==0.34.3
 pydantic==2.8.2
 python-dotenv==1.0.1
 requests>=2.31.0
