@@ -1,19 +1,30 @@
-# ===== LangChain 核心（统一 0.2.x 矩阵，彻底解决 core 依赖冲突）=====
+# ===== LangChain 核心（统一 0.2.x 矩阵，避免 core 冲突）=====
 langchain-core==0.2.43
 langchain-community==0.2.17
 langchain-text-splitters==0.2.4
 langchain==0.2.17
 
+# ===== LangGraph（page.py / hybrid_wealth_advisor_langgraph.py 依赖）=====
+langgraph==0.2.10
+
 # ===== 向量库 & 嵌入（百炼 DashScope）=====
 faiss-cpu==1.7.4
 dashscope>=1.20.0
 
-# ===== Web & 工具（含你强调的 requests）=====
+# ===== Web 层（Gradio 4.44.1 稳定组合，防 jinja unhashable dict）=====
 gradio==4.44.1
+starlette==0.41.3
+fastapi==0.115.6
+jinja2==3.1.4
+markupsafe==2.1.5
+uvicorn==0.30.6
+python-multipart==0.0.9
+anyio==4.4.0
+
+# ===== Hugging Face（Gradio 4.x 需 HfFolder，锁 0.34.3）=====
 huggingface_hub==0.34.3
+
+# ===== 基础工具 =====
 pydantic==2.8.2
 python-dotenv==1.0.1
-requests>=2.31.0
-jinja2==3.1.4
-starlette==0.37.2
-fastapi==0.112.2
+requests==2.32.3
