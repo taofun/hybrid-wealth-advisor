@@ -29,8 +29,16 @@ from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
 from langchain_community.vectorstores import FAISS
 from langchain_community.embeddings import DashScopeEmbeddings
+from langchain_community.retrievers import BM25Retriever
+from langchain.retrievers import EnsembleRetriever
+import re 
 import warnings
 warnings.filterwarnings("ignore")
+
+# ===== 全局缓存变量=====
+_rag_retriever = None
+_bm25_retriever = None
+_ensemble_retriever = None
 
 # 设置API密钥
 DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY")
@@ -47,22 +55,42 @@ _embeddings = DashScopeEmbeddings(
 # 索引路径：优先读环境变量，默认相对路径（部署时建议服务器 env 文件配绝对路径）
 INDEX_PATH = os.getenv("FAISS_INDEX_PATH", "faiss_index")
 
-# 【懒加载】避免没建索引时 import 就崩，也方便动态路径
-_rag_retriever = None
+
+def _load_chunks():
+    """和 build_rag.py 用同一份 KB + 同一套切分，保证 BM25 与 FAISS 对齐"""
+    from langchain_community.document_loaders import TextLoader
+    from langchain_text_splitters import RecursiveCharacterTextSplitter
+    loader = TextLoader(os.getenv("KB_PATH", "kb/wealth_kb.txt"), encoding="utf-8")
+    docs = loader.load()
+    splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)
+    return splitter.split_documents(docs)
 
 def get_retriever():
     global _rag_retriever
     if _rag_retriever is None:
         if not os.path.exists(INDEX_PATH):
-            raise FileNotFoundError(
-                f"未找到向量索引 '{INDEX_PATH}'，请先运行 build_rag.py 构建！"
-            )
+            raise FileNotFoundError(f"未找到向量索引 '{INDEX_PATH}'，请先运行 build_rag.py 构建！")
+
+        # 1. FAISS 语义路（原逻辑）
         vectorstore = FAISS.load_local(
-            INDEX_PATH, 
-            _embeddings, 
-            allow_dangerous_deserialization=True
+            INDEX_PATH, _embeddings, allow_dangerous_deserialization=True
         )
-        _rag_retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
+        faiss_r = vectorstore.as_retriever(search_kwargs={"k": 20})
+
+        # 2. BM25 关键词路（内存索引，需同一份 chunks）
+        # 注意：_load_chunks() 需和 build_rag.py 切分参数(500/50)完全一致
+        splits = _load_chunks()  
+        bm25_r = BM25Retriever.from_documents(
+            splits, 
+            preprocess_func=lambda t: " ".join(re.findall(r'[\u4e00-\u9fa5]|[a-zA-Z0-9]+', t))  # 中文分词
+        )
+        bm25_r.k = 20
+
+        # 3. EnsembleRetriever 融合（内部 RRF, k=60）
+        _rag_retriever = EnsembleRetriever(
+            retrievers=[faiss_r, bm25_r],
+            weights=[0.5, 0.5]
+        )
     return _rag_retriever
 
 # 定义客户信息数据结构

@@ -1,27 +1,30 @@
-# ===== Python 核心工具 =====
 python-dotenv==1.0.1
 pydantic==2.8.2
 requests==2.32.3
 
-# ===== LangChain 核心（统一 0.2.x 矩阵，兼容 numpy/packaging）=====
+
 langchain-core==0.2.43
 langchain-community==0.2.17
 langchain-text-splitters==0.2.4
 langchain==0.2.17
 langgraph==0.2.10
+langsmith==0.1.147
 
-# ===== 向量库 & 嵌入（百炼 DashScope）=====
+
 faiss-cpu==1.7.4
 dashscope>=1.20.0
 
-# ===== Web & 模板渲染（Gradio 4.44.1 强制兼容组合，避坑 unhashable dict）=====
+
 gradio==4.44.1
 jinja2==3.1.4
 starlette==0.41.3
 fastapi==0.115.6
 huggingface_hub==0.34.3
 
-# ===== 数据依赖（锁版本避坑 LC 警告）=====
+
 numpy==1.26.4
 packaging==24.1
 pandas==2.2.2
+
+
+rank_bm25==0.2.2

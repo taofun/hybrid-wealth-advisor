@@ -1,25 +1,90 @@
-# ===== 环境变量（含 API Key，绝不提交；保留 .env.example 作模板）=====
+# ===== Python 字节码 / 缓存 =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# ===== 虚拟环境 =====
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# ===== 环境变量 & 密钥（重要）=====
 .env
 .env.*
 !.env.example
+*.key
+*.pem
+secrets/
+credentials/
 
-# ===== Python 缓存 / 虚拟环境 =====
-__pycache__/
-*.pyc
-*.pyo
-.venv/
-venv/
+# ===== 构建 / 打包产物 =====
+build/
+dist/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+sdist/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
 
-# ===== RAG 运行时产物（服务器 build_rag.py 自动建，不进 Git）=====
+# ===== 测试 / 覆盖率 / 类型检查缓存 =====
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.cache
+
+# ===== Jupyter =====
+.ipynb_checkpoints/
+
+# ===== 向量库 / 知识库 / 本地索引=====
 faiss_index/
+vector_store/
+vectorstore/
+chroma/
+kb/
+data/kb/
+embeddings/
 *.faiss
-*.pkl
+*.npy
+*.index
+
+# ===== 本地数据库 / 日志 / 临时文件 =====
+*.db
+*.sqlite
+*.sqlite3
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+*.bak
+*~
+
+# ===== Gradio 运行产物 =====
+gradio_cached_examples/
+flagged/
+.gradio/
 
 # ===== IDE / 系统 =====
 .vscode/
 .idea/
+*.swp
+*.swo
 .DS_Store
 Thumbs.db
-
-# ===== 日志 =====
-*.log
