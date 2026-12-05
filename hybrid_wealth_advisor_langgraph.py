@@ -12,8 +12,8 @@
 2. 中层（协调）：评估任务类型和优先级，动态选择处理模式
 3. 顶层（深思熟虑）：进行复杂的投资分析和长期财务规划
 """
-
-import os
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import json
 from datetime import datetime
 from typing import Dict, List, Any, Literal, TypedDict, Optional, Annotated
@@ -32,6 +32,8 @@ from langchain_community.embeddings import DashScopeEmbeddings
 from langchain_community.retrievers import BM25Retriever
 from langchain.retrievers import EnsembleRetriever
 import re 
+from schema import init_db         
+from callback import TraceHandler
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -543,10 +545,8 @@ SAMPLE_CUSTOMER_PROFILES = {
 }
 
 # 运行智能体
-def run_wealth_advisor(user_query: str, customer_id: str = "customer1", custom_profile: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """运行财富顾问智能体并返回结果"""
+def run_wealth_advisor(user_query, customer_id="customer1", custom_profile=None, badcase_tag=None):
     agent = create_wealth_advisor_workflow()
-    
     if custom_profile:
         customer_profile = custom_profile
     else:
@@ -562,13 +562,24 @@ def run_wealth_advisor(user_query: str, customer_id: str = "customer1", custom_p
         "messages": [],
         "final_response": None,
         "current_phase": "assess",
-        "error": None
+        "error": None,
     }
 
     print("LangGraph Mermaid流程图：")
     print(agent.get_graph().draw_mermaid())
 
-    result = agent.invoke(initial_state)
+    # ===== 这里接 TraceHandler =====
+    con = init_db()                      
+    h = TraceHandler(con)
+    try:
+        result = agent.invoke(
+            initial_state,
+            config={"callbacks": [h]}    # LangGraph 官方写法，回调传播到所有子节点/工具/检索器[1](@ref)
+        )
+    finally:
+        h.flush(badcase_tag=badcase_tag) # 无论成功失败都落库
+        #con #不关也行（进程级复用），要严谨可 
+        con.close()
     return result
 
 def build_customer_profile(

@@ -1,90 +1,26 @@
-# ===== Python 字节码 / 缓存 =====
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-.Python
-
-# ===== 虚拟环境 =====
+*.egg-info/
 .venv/
 venv/
-env/
-ENV/
-env.bak/
-venv.bak/
-
-# ===== 环境变量 & 密钥（重要）=====
 .env
-.env.*
-!.env.example
-*.key
-*.pem
-secrets/
-credentials/
+.dep_hash
 
-# ===== 构建 / 打包产物 =====
-build/
-dist/
-develop-eggs/
-downloads/
-eggs/
-.eggs/
-sdist/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
-
-# ===== 测试 / 覆盖率 / 类型检查缓存 =====
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.hypothesis/
-.tox/
-.nox/
-.coverage
-.coverage.*
-htmlcov/
-coverage.xml
-.cache
-
-# ===== Jupyter =====
-.ipynb_checkpoints/
-
-# ===== 向量库 / 知识库 / 本地索引=====
+# 本地产物 / 索引 / 知识库（服务器靠 CLEAN_EXCLUDES 保，git 也别传）
 faiss_index/
-vector_store/
-vectorstore/
-chroma/
 kb/
-data/kb/
-embeddings/
-*.faiss
-*.npy
-*.index
-
-# ===== 本地数据库 / 日志 / 临时文件 =====
+trace.db
 *.db
-*.sqlite
-*.sqlite3
-*.log
-logs/
-tmp/
-temp/
-*.tmp
-*.bak
-*~
+eval_*.json
+golden.local.json
 
-# ===== Gradio 运行产物 =====
-gradio_cached_examples/
-flagged/
-.gradio/
-
-# ===== IDE / 系统 =====
-.vscode/
-.idea/
-*.swp
-*.swo
+# 系统
 .DS_Store
 Thumbs.db
+.idea/
+.vscode/
+
+# 日志
+*.log
+logs/

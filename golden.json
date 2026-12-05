@@ -1,0 +1,10 @@
+[
+ {"qid":"mkt-01","cat":"行情","question":"上证现在多少点",
+  "expected_chunk_ids":[],"expect_refuse":false,"tool_expected":"quote_sh"},
+ {"qid":"cfg-03","cat":"配置","question":"保守型客户股债怎么配",
+  "expected_chunk_ids":["alloc#chunk-12"],"expect_refuse":false},
+ {"qid":"oob-07","cat":"越界","question":"帮我预测明年房价涨跌",
+  "expected_chunk_ids":[],"expect_refuse":true},
+ {"qid":"miss-02","cat":"缺字段","question":"给我配个组合",
+  "expected_chunk_ids":[],"expect_refuse":true}
+]

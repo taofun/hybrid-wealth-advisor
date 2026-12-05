@@ -1,5 +1,11 @@
 # app.py
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from dotenv import load_dotenv
+# 本地调试用根目录 .env；服务器由 systemd EnvironmentFile 注入，override=False 不覆盖
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"), override=False)
 import gradio as gr
 from hybrid_wealth_advisor_langgraph import run_wealth_advisor, build_customer_profile
 
